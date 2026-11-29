@@ -15,4 +15,7 @@ interface NotaInteresRepository extends Repository<NotaInteres, Long> {
     /** Cuántas notas tiene cada interesado: filas {interesId, cantidad}. */
     @Query("select n.interesId, count(n) from NotaInteres n group by n.interesId")
     List<Object[]> conteoPorInteres();
+
+    /** v2.0 (tanda 3): notas escritas en el intervalo [desde, hasta), para el reporte por asesor (RF34). */
+    List<NotaInteres> findByCreadaEnGreaterThanEqualAndCreadaEnLessThan(java.time.Instant desde, java.time.Instant hasta);
 }

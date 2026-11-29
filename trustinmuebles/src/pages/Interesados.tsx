@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { AlertTriangle, CalendarDays, ChevronLeft, ChevronRight, Download, Filter, Mail, Phone, Trash2, UserPlus, Users } from "lucide-react";
+import { AlertTriangle, BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, Filter, Mail, Phone, Trash2, UserPlus, Users } from "lucide-react";
 import { BandejaContactos } from "@/pages/Cartera";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/base/Modal";
@@ -56,6 +56,11 @@ export default function Interesados() {
                 {p.etiqueta}
               </button>
             ))}
+            {/* v2.0 (tanda 3): tablero del asesor y reportes por fechas con export a Excel (RF33, RF34). */}
+            <Link to="/panel" data-enlace-panel
+              className="inline-flex items-center gap-1.5 rounded-full bg-marca-dorado px-4 py-2 text-sm font-bold text-foreground hover:bg-marca-dorado-claro">
+              <BarChart3 className="size-4" aria-hidden="true" /> Mi panel y reportes
+            </Link>
           </div>
         </div>
       </section>
