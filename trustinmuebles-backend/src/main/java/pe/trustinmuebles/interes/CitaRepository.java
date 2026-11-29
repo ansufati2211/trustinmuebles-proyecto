@@ -17,6 +17,9 @@ interface CitaRepository extends JpaRepository<Cita, Long> {
             + "or (c.estado = ?4 and (c.fecha1 between ?1 and ?2 or c.fecha2 between ?1 and ?2))")
     List<Cita> enRango(LocalDate desde, LocalDate hasta, Collection<EstadoCita> agendadas, EstadoCita porConfirmar);
 
+    /** v2.0 (tanda 3): citas con fecha acordada en el rango (para contar las realizadas, RF34). */
+    List<Cita> findByFechaAcordadaBetween(LocalDate desde, LocalDate hasta);
+
     default List<Cita> enRango(LocalDate desde, LocalDate hasta) {
         return enRango(desde, hasta, List.of(EstadoCita.CONFIRMADA, EstadoCita.REPROGRAMADA), EstadoCita.SOLICITADA);
     }

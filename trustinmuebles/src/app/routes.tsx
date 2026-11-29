@@ -14,6 +14,7 @@ import FichaLote from "@/pages/FichaLote";
 import ProyectosEquipo from "@/pages/ProyectosEquipo";
 import CargaLotes from "@/pages/CargaLotes";
 import Interesados from "@/pages/Interesados";
+import PanelAsesor from "@/pages/PanelAsesor";
 import Creditos from "@/pages/Creditos";
 import { RequireAuth, RequireVista } from "@/lib/auth";
 
@@ -41,6 +42,8 @@ export const router = createHashRouter([
       { path: "casos/:codigo", element: <RequireAuth><Expediente /></RequireAuth> },
       { path: "cartera", element: <RequireVista vista="cartera"><Cartera /></RequireVista> },
       { path: "interesados", element: <RequireVista vista="interesados"><Interesados /></RequireVista> },
+      // v2.0 (tanda 3): «Mi panel» del asesor (RF33) y reportes con export a Excel (RF34). Mismo acceso que Interesados.
+      { path: "panel", element: <RequireVista vista="interesados"><PanelAsesor /></RequireVista> },
       { path: "mis-inmuebles", element: <RequireVista vista="mis-inmuebles"><MisInmuebles /></RequireVista> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],

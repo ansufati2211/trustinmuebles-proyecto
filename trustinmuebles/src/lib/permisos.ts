@@ -96,6 +96,8 @@ export function claveDeRuta(ruta: string): Vista | null {
   // v1.0 (etapa 3a): la página de un proyecto y la ficha de un lote son parte del catálogo público.
   if (ruta.startsWith("/inmuebles") || ruta.startsWith("/proyectos")) return "inmuebles";
   if (ruta.startsWith("/interesados")) return "interesados";
+  // v2.0 (tanda 3): «Mi panel» del asesor se abre desde Interesados y resalta ese enlace.
+  if (ruta === "/panel" || ruta.startsWith("/panel/")) return "interesados";
   if (ruta.startsWith("/cartera")) return "cartera";
   if (ruta.startsWith("/mis-inmuebles")) return "mis-inmuebles";
   if (ruta === "/casos/nueva") return "registrar";
