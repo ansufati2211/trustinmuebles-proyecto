@@ -530,3 +530,22 @@ nosniff`. Un texto que empieza con `=`, `+`, `-` o `@` sale con un apóstrofo de
 
 **Configuración nueva:** `app.asesores` (`APP_ASESORES`, por omisión `asesor-01`): códigos de asesor que el arranque crea si
 faltan, con `APP_SEED_PASSWORD` (D77). **Migración:** `V24__ubicacion_y_condiciones_proyecto.sql` (D75).
+
+## v2.0 (tanda 4, RF48): respaldo registral y legal del proyecto
+
+Todas bajo `/api/v1`. Solo metadatos **no personales** (nunca nombres, DNI ni teléfonos de titulares o representantes). El
+sistema no genera documentos de SUNARP ni de la municipalidad: guarda (cifrados, en `almacenamiento`) y muestra los PDF que
+sube el gestor. Nada de esto interviene en el motor de reglas ni en el indicador A (D86).
+
+| Qué | Petición | Respuesta |
+|---|---|---|
+| Leer el respaldo (REVISOR, GESTOR, ASESOR) | `GET /proyectos/{c}/respaldo-legal` → `disponible`, `partidaRegistral` (completa), `partidaOculta`, `zonaRegistral`, `habilitacionDenominacion`, `habilitacionEntidad`, `habilitacionResolucion`, `habilitacionFecha`, `usoAprobado`, `areaTotalHa`, `areaTotalM2`, `numeroManzanas`, `estadoLegal` (`RUSTICO`, `HABILITACION_APROBADA`, `INSCRITO`) y su etiqueta, `documentos` (`id`, `tipo`, `tipoEtiqueta`, `nombre`, `cargadoEn`), `documentosRequierenSesion`, `puedeEditar` | 200; 401; 403 (COMPRADOR y otros); 404 |
+| Guardar los datos (GESTOR o coordinación) | `PUT /proyectos/{c}/respaldo-legal` con los campos de arriba; vacío o `null` borra el dato. Partida: 8 dígitos; áreas > 0 y, si vienen las dos, coherentes (1 Ha = 10 000 m², tolerancia 0.5 %); manzanas 1 a 10 000; fecha no futura | 200 con el respaldo; 400 si un dato no es válido; 401; **403 para el asesor común, el revisor, el comprador y los demás roles**; 404 |
+| Subir un documento (GESTOR o coordinación) | `POST /proyectos/{c}/respaldo-legal/documentos` multipart: `tipo` (`PARTIDA_REGISTRAL`, `HABILITACION_URBANA`, `OTRO`), `nombre` opcional (vacío: el del tipo), `archivo` (**solo PDF**, mismas validaciones y límites que los demás documentos); hasta 20 por proyecto | 200 con el respaldo; 400 si no es PDF o el tipo no existe; 401; 403; 404; 413; 422 si ya hay 20 |
+| Eliminar un documento (GESTOR o coordinación) | `DELETE /proyectos/{c}/respaldo-legal/documentos/{id}`: borra el registro y el archivo | 200 con el respaldo; 401; 403; 404 |
+| Abrir un documento (cualquier sesión) | `GET /proyectos/{c}/respaldo-legal/documentos/{id}` → el PDF tal como se subió (`inline`, `nosniff`, `sandbox`, `noindex`, `no-store`). El equipo, de cualquier proyecto; las demás cuentas (el comprador), solo de un proyecto que se ve en el portal | 200; **401 sin sesión**; 404 |
+| Respaldo en el portal | `GET /publico/proyectos/{c}` y `GET /publico/proyectos/{c}/lotes/{A-7}` agregan `respaldoLegal`. Sin sesión: partida parcialmente oculta (`1110••••`), `partidaOculta: true`, documentos listados con `documentosRequierenSesion: true`. Con sesión: partida completa. `disponible: false` sin datos ni documentos («Información registral no disponible») | 200 |
+
+**Coordinación:** el rol GESTOR y las cuentas de `app.asesores.coordinadores` (`APP_ASESORES_COORDINADORES`, por omisión
+`asesor-01`), como en RN28. **Migración:** `V28__respaldo_legal_proyecto.sql` (aditiva). **Semilla:** una sola vez por base
+(`ajuste_contenido` `v2.0-tanda-4-respaldo-legal`), los metadatos no personales de Sol de Carhuaz – IV etapa, sin documentos.

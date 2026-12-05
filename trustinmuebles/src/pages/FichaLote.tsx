@@ -9,6 +9,8 @@ import { PlanoLotizacion } from "@/components/PlanoLotizacion";
 import { SolicitarCita } from "@/components/SolicitarCita";
 import { UsosDelLote } from "@/components/UsosDelLote";
 import { UbicacionProyecto } from "@/components/UbicacionProyecto";
+import { RespaldoLegal } from "@/components/RespaldoLegal";
+import { useAuth } from "@/lib/auth";
 import { m2, precio } from "@/lib/formato";
 import { enlaceProyecto, etiquetaLote, rutaLotePublico } from "@/lib/proyectos";
 import { useApi } from "@/lib/useApi";
@@ -23,6 +25,7 @@ const tarjeta = "rounded-[2rem] border border-border bg-card p-6 shadow-tarjeta 
  */
 export default function FichaLote() {
   const { codigo = "", lote: clave = "" } = useParams();
+  const { usuario } = useAuth();
   const { data: d, loading, error, reload } = useApi<LotePublico>(codigo && clave ? rutaLotePublico(codigo, clave) : null);
 
   if (loading && !d) return <div className="pt-28"><Cargando texto="Cargando lote…" /></div>;
@@ -111,6 +114,9 @@ export default function FichaLote() {
 
         {/* v1.0 (etapa 5): usos que suelen permitirse según la zonificación y el área, con el aviso de verificar. */}
         <div className={`${tarjeta} mt-10`}><UsosDelLote zonificacion={p.zonificacion ?? d.lote.zonificacion} areaM2={p.areaM2 ?? d.lote.areaM2} /></div>
+
+        {/* v2.0 (tanda 4, RF48): respaldo legal del proyecto del lote (o el estado neutro si no hay datos). */}
+        <RespaldoLegal respaldo={d.respaldoLegal} proyectoCodigo={d.proyectoCodigo} conSesion={!!usuario} className={`${tarjeta} mt-8`} />
 
         <div className={`${tarjeta} mt-8`}><IndicadorProyecto indicador={d.indicadorA} /></div>
 

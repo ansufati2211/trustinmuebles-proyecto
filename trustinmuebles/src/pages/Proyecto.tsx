@@ -5,6 +5,7 @@ import { Cargando, ErrorCarga } from "@/components/base/Estados";
 import { PlanoLotes } from "@/components/PlanoLotes";
 import { IndicadorProyecto } from "@/components/IndicadorProyecto";
 import { CondicionesPago, UbicacionProyecto } from "@/components/UbicacionProyecto";
+import { RespaldoLegal } from "@/components/RespaldoLegal";
 import { useApi } from "@/lib/useApi";
 import { ETIQUETA_ESTADO_PLANO, fecha } from "@/lib/semaforo";
 import { enlaceCatalogoDelProyecto, recorridoDe, rutaDocumentoProyecto, rutaProyectoPublico, urlDocumentoProyecto } from "@/lib/proyectos";
@@ -105,6 +106,9 @@ export default function Proyecto() {
 
         {/* v1.0 (etapa 9): condiciones de pago en texto; no se calculan cuotas ni tasas. */}
         {p.condicionesPago && <CondicionesPago texto={p.condicionesPago} className={tarjeta} />}
+
+        {/* v2.0 (tanda 4, RF48): respaldo registral y legal (o el estado neutro si no hay datos). */}
+        <RespaldoLegal respaldo={p.respaldoLegal} proyectoCodigo={p.codigo} conSesion={!!usuario} className={tarjeta} />
 
         <div className="grid gap-8 lg:grid-cols-2">
           <div className={tarjeta}><IndicadorProyecto indicador={p.indicadorA} /></div>

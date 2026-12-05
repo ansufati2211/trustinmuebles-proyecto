@@ -131,6 +131,30 @@ export interface ProyectoPublico {
   indicadorA: IndicadorAProyecto; documentos: DocumentoProyecto[]; inmueblesPublicados: number;
   /** v1.0 (etapa 9): ubicación (el enlace abre «Cómo llegar» en otra pestaña) y condiciones de pago en texto libre. */
   direccion?: string | null; mapaUrl?: string | null; condicionesPago?: string | null;
+  /** v2.0 (tanda 4, RF48): respaldo registral y legal del proyecto. */
+  respaldoLegal?: RespaldoLegal | null;
+}
+
+/** v2.0 (tanda 4, RF48): estado legal del proyecto. */
+export type EstadoLegal = "RUSTICO" | "HABILITACION_APROBADA" | "INSCRITO";
+/** v2.0 (tanda 4, RF48): tipo de un documento de respaldo que sube el gestor. */
+export type TipoDocumentoRespaldo = "PARTIDA_REGISTRAL" | "HABILITACION_URBANA" | "OTRO";
+
+/** v2.0 (tanda 4, RF48): un documento de respaldo (el PDF tal como lo subió el gestor; el sistema no lo genera). */
+export interface DocumentoRespaldo {
+  id: number; tipo: TipoDocumentoRespaldo; tipoEtiqueta: string; nombre: string; cargadoEn: string;
+}
+
+/**
+ * v2.0 (tanda 4, RF48): respaldo legal del proyecto, solo metadatos no personales. `disponible` false: «Información
+ * registral no disponible». Sin sesión, la partida viene parcialmente oculta y los documentos se abren con sesión.
+ */
+export interface RespaldoLegal {
+  disponible: boolean; partidaRegistral: string | null; partidaOculta: boolean; zonaRegistral: string | null;
+  habilitacionDenominacion: string | null; habilitacionEntidad: string | null; habilitacionResolucion: string | null;
+  habilitacionFecha: string | null; usoAprobado: string | null; areaTotalHa: number | null; areaTotalM2: number | null;
+  numeroManzanas: number | null; estadoLegal: EstadoLegal | null; estadoLegalEtiqueta: string | null;
+  documentos: DocumentoRespaldo[]; documentosRequierenSesion: boolean; puedeEditar: boolean;
 }
 
 /** v1.0 (etapa 3a): ficha pública de un lote de proyecto (GET /publico/proyectos/{codigo}/lotes/{clave}). */
@@ -139,6 +163,8 @@ export interface LotePublico {
   predio: Predio; indicadorA: IndicadorAProyecto;
   /** v1.0 (etapa 9): la ubicación del proyecto del lote. */
   proyectoDireccion?: string | null; proyectoMapaUrl?: string | null;
+  /** v2.0 (tanda 4, RF48): el respaldo legal del proyecto del lote. */
+  respaldoLegal?: RespaldoLegal | null;
 }
 
 /** v1.0: una página del catálogo público (la primera es la 0; 24 por página). */
