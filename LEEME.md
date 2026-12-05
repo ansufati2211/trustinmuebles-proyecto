@@ -1,5 +1,61 @@
 # Trustinmuebles — portal inmobiliario con orientación documental precompra (versión 1.0.0)
 
+## Entrega final v2.0: cómo levantarlo para la defensa
+
+La v2.0 (tandas 1 a 4) agrega el estado notorio del lote y el plano interactivo con filtro por posición (RF40, RF43, RF49),
+el asesor con citas, etapas, alerta del día y separación/liberación del lote (RF32–RF37, RF41, RF42), el panel del asesor y
+su reporte exportable (RF33, RF34) y el respaldo registral y legal del proyecto (RF48). El guion paso a paso, con la cuenta de
+cada función y los límites declarados, está en [docs/demo/GUION-DEMO.md](docs/demo/GUION-DEMO.md) (sección «Funciones v2.0»).
+
+**Requisitos:** Java 21, Node.js 20+ (se usa `npx pnpm@9`), Google Chrome. No hace falta instalar una base de datos (H2 en
+archivo, migraciones Flyway V1–V28 al arrancar).
+
+```powershell
+# 0. (Opcional, para empezar de cero) Desde la raíz: apaga backend e interfaz y borra la base local.
+powershell -ExecutionPolicy Bypass -File scripts\reiniciar-demo.ps1
+
+# 1. Terminal 1 — backend en http://127.0.0.1:8080 (Swagger: /swagger-ui.html)
+cd trustinmuebles-backend
+$env:APP_SEED_PASSWORD = '<clave de 8 o más caracteres>'   # la de TODAS las cuentas de ejemplo; no la dictes en vivo
+.\mvnw.cmd spring-boot:run
+
+# 2. Terminal 2 — interfaz en http://localhost:5173
+cd trustinmuebles
+npx pnpm@9 install
+npx pnpm@9 dev
+```
+
+En Git Bash: `env APP_SEED_PASSWORD='<clave>' ./mvnw spring-boot:run`. Abre `http://localhost:5173` (las rutas usan `#/`).
+La nube (Docker/Portainer) usa **su propia** `APP_SEED_PASSWORD`, distinta de la local.
+
+**Cuentas de ejemplo** (todas con la contraseña de `APP_SEED_PASSWORD`; los interesados precargados usan solo nombres de pila y
+correos `@example.com`, nunca datos personales reales):
+
+| Cuenta | Rol | Para mostrar en la demo |
+|---|---|---|
+| *(sin sesión)* | Visitante | Catálogo, filtro por posición, plano interactivo con estados, respaldo legal (partida oculta) |
+| `asesor-01` | ASESOR (coordina, RN28) | Alerta del día, Mi panel y reporte, Interesados: cita, etapa, separar/liberar, carga de lotes |
+| `gestor-01` | GESTOR | Proyectos → Respaldo legal (datos y documentos PDF); también coordina interesados |
+| `comprador-01` | COMPRADOR | Abrir el documento del respaldo legal con sesión |
+| `revisor-01` | REVISOR | Expedientes, indicador A (sin cambios en la v2.0) |
+| `especialista-01`, `especialista-02` | ESPECIALISTA | Inspección B (sin cambios) |
+| `propietario-01` a `propietario-03` | PROPIETARIO | Mis inmuebles y autorización (sin cambios) |
+
+**Datos de ejemplo de la demostración** (`app.demo.ejemplos-v2=true` por omisión; `APP_DEMO_EJEMPLOS_V2=false` los omite):
+una llamada para **hoy** de Pedro (interesado de ejemplo) a cargo de `asesor-01`, para que la alerta del día aparezca al
+entrar, y **posiciones de ejemplo** (esquina, parque, avenida) en 8 lotes de **Altos de Ventisca**, proyecto ficticio, para
+que el filtro por posición devuelva resultados. **No son la posición real de ningún lote de LedCons**: la de Sol de Carhuaz la
+registra la inmobiliaria. Se agregan una sola vez por base y solo donde el campo está vacío.
+
+**Pruebas:** `cd trustinmuebles-backend; .\mvnw.cmd test` (incluye `ModularityTests` y las de cabecera del CSV) ·
+`cd trustinmuebles; npx pnpm@9 test` · `npx pnpm@9 build` (typecheck + Vite). Recorrido automático de la demo v2.0, con base y
+capturas fuera del repositorio: `node docs/pruebas/uso-v20/recorrido-v20.mjs` (tras `.\mvnw.cmd -DskipTests package`).
+
+**Última ejecución (5 de diciembre de 2026, rama `v2.0-cierre-demo`):** backend **401 pruebas, 0 fallos, 0 errores, 0
+omitidas** (63 clases, incluidas `ModularityTests` y las de cabecera del CSV; antes del cierre: 396); frontend **402 pruebas en
+43 archivos** (igual que antes: el cierre no cambia la interfaz), typecheck y `vite build` correctos. Recorrido v2.0: **13 de
+13 pasos**, sin errores de consola ni respuestas 5xx o 409. Las cifras de la sección «Pruebas» más abajo son de la v0.9.
+
 ## Versión 1.0.0 (entrega del 16/11/2026)
 
 Un **portal público** donde el comprador encuentra los lotes y casas de la inmobiliaria sin irse a otra, y un **panel** donde

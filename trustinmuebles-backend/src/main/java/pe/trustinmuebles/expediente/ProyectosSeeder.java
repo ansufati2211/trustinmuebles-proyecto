@@ -49,6 +49,26 @@ class ProyectosSeeder implements ApplicationRunner {
     static final String AJUSTE_DIRECCIONES = "v1.0-etapa-9-direcciones";
     /** v2.0 (tanda 4, RF48): marca de los datos registrales (no personales) de los proyectos precargados. */
     static final String AJUSTE_RESPALDO = "v2.0-tanda-4-respaldo-legal";
+    /** v2.0 (cierre, RF49): marca de las posiciones de EJEMPLO de demostración en Altos de Ventisca (proyecto ficticio). */
+    static final String AJUSTE_POSICIONES_DEMO = "v2.0-demo-posiciones-ejemplo";
+    /** Proyecto ficticio de demostración que recibe las posiciones de ejemplo. Nunca un proyecto de LedCons. */
+    static final String PROYECTO_POSICIONES_DEMO = "altos-de-ventisca";
+    /**
+     * Posiciones de EJEMPLO para la demostración del filtro por posición (RF49): lote (manzana-número) → posición. Son
+     * inventadas y coherentes con la geometría de la semilla (las esquinas son esquinas según {@link #esEsquina}); no son
+     * la posición real de ningún lote. La posición real de los lotes de LedCons la registra la inmobiliaria.
+     */
+    static final Map<String, String> POSICIONES_DEMO = new java.util.LinkedHashMap<>();
+    static {
+        POSICIONES_DEMO.put("A-1", "ESQUINA+PARQUE");
+        POSICIONES_DEMO.put("A-6", "ESQUINA");
+        POSICIONES_DEMO.put("A-12", "ESQUINA+AVENIDA");
+        POSICIONES_DEMO.put("B-2", "PARQUE");
+        POSICIONES_DEMO.put("B-3", "PARQUE");
+        POSICIONES_DEMO.put("C-4", "AVENIDA");
+        POSICIONES_DEMO.put("C-5", "AVENIDA");
+        POSICIONES_DEMO.put("D-1", "ESQUINA");
+    }
     /** Precio por m² con el que se generaron los lotes hasta la etapa 7 (para reconocer los que nadie editó). */
     static final Map<String, BigDecimal> PRECIO_M2_ANTERIOR = Map.of("Ica", new BigDecimal("450"),
             "Subtanjalla", new BigDecimal("250"), "La Tinguiña", new BigDecimal("300"),
@@ -61,10 +81,13 @@ class ProyectosSeeder implements ApplicationRunner {
     private final ObjectMapper json;
     private final JdbcTemplate jdbc;
     private final boolean habilitado;
+    private final boolean ejemplosDemo;
 
     ProyectosSeeder(ProyectoRepository proyectos, LoteProyectoRepository lotes, CasoLoteRepository casos,
             VinculoProyecto vinculo, ObjectMapper json, JdbcTemplate jdbc,
-            @Value("${app.seed.enabled}") boolean habilitado) {
+            @Value("${app.seed.enabled}") boolean habilitado,
+            @Value("${app.demo.ejemplos-v2:false}") boolean ejemplosDemo) {
+        this.ejemplosDemo = ejemplosDemo;
         this.proyectos = proyectos;
         this.lotes = lotes;
         this.casos = casos;
@@ -110,6 +133,7 @@ class ProyectosSeeder implements ApplicationRunner {
             ajustarPrecios(lista, precios);
             completarDirecciones(lista);
             completarRespaldoLegal(lista);
+            if (ejemplosDemo) completarPosicionesDemo();
         }
         // Siempre: un caso con texto de proyecto y sin referencia (una base anterior o una carga nueva) se vincula.
         for (CasoLote c : casos.findAll()) {
@@ -290,6 +314,25 @@ class ProyectosSeeder implements ApplicationRunner {
             });
         }
         jdbc.update("insert into ajuste_contenido (clave, aplicado_en) values (?, ?)", AJUSTE_RESPALDO,
+                java.sql.Timestamp.from(java.time.Instant.now()));
+    }
+
+    /**
+     * v2.0 (cierre de la demo, RF49): una sola vez por base y solo con {@code app.demo.ejemplos-v2}, las posiciones de
+     * EJEMPLO de {@link #POSICIONES_DEMO} en los lotes de Altos de Ventisca que no tienen posición (no pisa lo que el
+     * equipo cargó, ni vuelve a llenar lo que borró después). Son datos de demostración, no la posición real de un lote.
+     */
+    private void completarPosicionesDemo() {
+        Integer hecho = jdbc.queryForObject("select count(*) from ajuste_contenido where clave = ?", Integer.class,
+                AJUSTE_POSICIONES_DEMO);
+        if (hecho != null && hecho > 0) return;
+        for (LoteProyecto l : lotes.findDelProyecto(PROYECTO_POSICIONES_DEMO)) {
+            String posicion = POSICIONES_DEMO.get(l.getManzana() + "-" + l.getNumero());
+            if (posicion == null || l.getPosicion() != null) continue;
+            l.setPosicion(posicion);
+            lotes.save(l);
+        }
+        jdbc.update("insert into ajuste_contenido (clave, aplicado_en) values (?, ?)", AJUSTE_POSICIONES_DEMO,
                 java.sql.Timestamp.from(java.time.Instant.now()));
     }
 

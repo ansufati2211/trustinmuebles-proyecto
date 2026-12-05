@@ -41,9 +41,21 @@ class InteresSeeder implements ApplicationRunner {
     private final InmueblesInteres inmuebles;
     private final JdbcTemplate jdbc;
     private final boolean habilitado;
+    private final boolean ejemplosDemo;
+
+    /**
+     * v2.0 (cierre de la demo, RF37): marca de la llamada de EJEMPLO para hoy. Solo con {@code app.demo.ejemplos-v2}; se
+     * aplica una sola vez por base ({@code interes_semilla}) y se realinea a hoy en cada arranque, como las demás citas.
+     */
+    static final String VERSION_DEMO = "v2.0-hoy"; // la columna version admite 10 caracteres
+    /** El interesado precargado (dato de ejemplo, @example.com) que recibe la llamada de hoy, y su asesor. */
+    static final String CONTACTO_LLAMADA_HOY = "pedro.decision@example.com";
+    static final String ASESOR_LLAMADA_HOY = "asesor-01";
 
     InteresSeeder(InteresRepository intereses, NotaInteresRepository notas, CitaRepository citas,
-            InmueblesInteres inmuebles, JdbcTemplate jdbc, @Value("${app.seed.enabled}") boolean habilitado) {
+            InmueblesInteres inmuebles, JdbcTemplate jdbc, @Value("${app.seed.enabled}") boolean habilitado,
+            @Value("${app.demo.ejemplos-v2:false}") boolean ejemplosDemo) {
+        this.ejemplosDemo = ejemplosDemo;
         this.intereses = intereses;
         this.notas = notas;
         this.citas = citas;
@@ -119,7 +131,43 @@ class InteresSeeder implements ApplicationRunner {
             jdbc.update("insert into interes_semilla (version, aplicada_en) values (?, ?)", VERSION,
                     java.sql.Timestamp.from(Instant.now()));
         }
+        if (ejemplosDemo) llamadaDeHoy();
         realinear(InteresService.hoy());
+    }
+
+    /**
+     * v2.0 (cierre de la demo): una llamada confirmada para HOY (por la tarde) de Pedro, interesado de ejemplo en «visita
+     * realizada», a cargo de asesor-01, para que la alerta del día (RF37) muestre algo en «Hoy» al entrar. Aditiva: solo si
+     * Pedro existe y no tiene ninguna cita (no pisa lo que el equipo hizo); una sola vez por base.
+     */
+    private void llamadaDeHoy() {
+        Integer aplicada = jdbc.queryForObject("select count(*) from interes_semilla where version = ?", Integer.class,
+                VERSION_DEMO);
+        if (aplicada != null && aplicada > 0) return;
+        List<Long> ids = jdbc.queryForList("select id from interes where contacto = ? order by id", Long.class,
+                CONTACTO_LLAMADA_HOY);
+        if (!ids.isEmpty()) {
+            Interes i = intereses.findById(ids.get(0)).orElseThrow();
+            Integer suyas = jdbc.queryForObject("select count(*) from cita where interes_id = ?", Integer.class, i.getId());
+            if ((suyas == null || suyas == 0) && !i.getEtapa().cerrada()) {
+                Instant ahora = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+                Cita c = new Cita();
+                c.setInteresId(i.getId());
+                c.setModalidad(ModalidadCita.LLAMADA);
+                c.setFranja1(Franja.TARDE);
+                c.setEstado(EstadoCita.CONFIRMADA);
+                c.setFranjaAcordada(Franja.TARDE);
+                c.setAtendidaPor(ASESOR_LLAMADA_HOY);
+                c.setAsesor(ASESOR_LLAMADA_HOY);
+                c.setCreadaEn(ahora);
+                c.setActualizadaEn(ahora);
+                c.setSemillaDesfase(0);
+                fechas(c, InteresService.hoy());
+                citas.save(c);
+            }
+        }
+        jdbc.update("insert into interes_semilla (version, aplicada_en) values (?, ?)", VERSION_DEMO,
+                java.sql.Timestamp.from(Instant.now()));
     }
 
     private void sembrar() {
