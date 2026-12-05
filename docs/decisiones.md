@@ -1190,3 +1190,25 @@ resolución de habilitación urbana) suelen traer nombres y DNI de titulares y r
    y IV», Res. N° 012-2025-SGOPC-GDUAT-MPI de junio 2025, RDM, 64.4918 Has / 644,917.55 m², 148 manzanas, habilitación
    aprobada). La fecha exacta de la resolución no se inventa: queda vacía y el mes va en el texto. No se siembra ningún
    documento ni se commitea el PDF real; las pruebas usan un PDF ficticio generado en la prueba.
+
+## D87. v2.0 (cierre de la demo): datos de ejemplo para que cada función se vea con la semilla (sin migración)
+
+**Contexto.** Con la semilla de la tanda 4, la alerta del día no tenía nada «hoy» y el filtro por posición (RF49) devolvía 0
+resultados, porque ningún lote tenía posición. LedCons todavía no entregó la posición real de sus lotes. Además, el export de
+lotes agrega la columna `posicion` solo si algún lote del proyecto la tiene, y las pruebas de cabecera del CSV (Etapa9Test
+con Altos de Ventisca, Etapa10Test con Sol de Carhuaz) esperan las 9 columnas de siempre. **Decisión.**
+
+1. **Propiedad `app.demo.ejemplos-v2`** (`APP_DEMO_EJEMPLOS_V2`, `true` por omisión en la aplicación y `false` en la
+   configuración de pruebas, como `app.proyectos.retirados`). Las pruebas existentes no cambian; `DemoSemillaTest` la
+   enciende en su propia base en memoria.
+2. **Una llamada para hoy** (módulo `interes`): Pedro, interesado de ejemplo en «Visita realizada» a cargo de `asesor-01`,
+   recibe una llamada confirmada para hoy por la tarde, que se realinea al día de arranque como las demás citas. Solo si Pedro
+   existe, no está cerrado y no tiene ninguna cita. Una vez por base (`interes_semilla`, versión `v2.0-hoy`).
+3. **Posiciones de ejemplo** (módulo `expediente`): 8 lotes de Altos de Ventisca, proyecto ficticio, con esquina, parque o
+   avenida, coherentes con la geometría de la semilla (las esquinas son las de `esEsquina`). Solo en lotes sin posición y una
+   vez por base (`ajuste_contenido` `v2.0-demo-posiciones-ejemplo`). **Nunca en Sol de Carhuaz ni en otro proyecto de
+   LedCons**: no se presenta una posición inventada como real. Con la propiedad encendida, el export de Ventisca lleva la
+   columna `posicion` (comportamiento ya previsto en RF49).
+4. **Documentos del respaldo legal:** no se siembra ninguno; en la demo se sube solo un PDF que LedCons haya entregado.
+5. **CargaCatalogoTest:** calentamiento sin medir y cada consulta medida hasta 3 veces (vale el mejor tiempo), con el mismo
+   límite de 2 s; deja de fallar de forma intermitente cuando la máquina está cargada, sin dejar pasar una consulta lenta.

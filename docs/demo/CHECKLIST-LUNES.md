@@ -57,6 +57,11 @@ Una página. Marca cada casilla. Guion: [GUION-DEMO.md](GUION-DEMO.md) · kit: [
       «Exportar a CSV» en la bandeja (lleva datos de contacto: no abrirlo en pantalla compartida con datos reales) y
       «Exportar lotes (CSV)» en Proyectos (abre en Excel y se puede volver a cargar); «Ubicación y pago» en Proyectos para
       pegar el enlace de Google Maps del lugar real (sin enlace no aparece «Cómo llegar»). Pestaña «Embudo» en Interesados.
+- [ ] **Entrega final v2.0:** recorrer la tabla «Funciones v2.0» de [GUION-DEMO.md](GUION-DEMO.md) (login por rol, filtro por
+      posición, plano con estados, alerta del día, panel, cita, etapa, separar/liberar, reporte y export, respaldo legal).
+      Al entrar con `asesor-01` debe salir la alerta con la **llamada de hoy de Pedro**. Las posiciones son **de ejemplo**
+      (Altos de Ventisca); el respaldo legal de Sol de Carhuaz se ve tras cargar sus 214 lotes. Comprobación automática:
+      `node docs/pruebas/uso-v20/recorrido-v20.mjs` → 13 de 13.
 - [ ] No mostrar ni dictar contraseñas en pantalla.
 
 ## Plan B (si la nube falla)

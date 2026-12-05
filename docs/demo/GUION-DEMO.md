@@ -17,11 +17,14 @@ persona que presenta y explica; el script tarda unos 2 minutos. No se ensayó a 
    `.\mvnw.cmd spring-boot:run`. Terminal 2 (interfaz): `cd trustinmuebles`, `npx pnpm@9 dev`.
 3. Terminal 3, con la misma clave: `node scripts/preparar-demo.mjs`. Debe terminar en «La base está lista para la
    demostración. No se borró nada.» con Altos de Ventisca en línea, Sol de Carhuaz – IV etapa sin lotes (se cargan en el paso 5), Vista Alegre sin datos,
-   los proyectos de demostración retirados del portal, 15 de 15 interesados y 4 citas.
+   los proyectos de demostración retirados del portal, 15 de 15 interesados y al menos 4 citas (5 con la llamada de hoy de
+   la v2.0).
 4. Ten abiertos `docs/demo/kit/datos-cita.md` y `docs/demo/kit/partidas/INT-99000611-vivienda-sin-cargas.txt`.
 5. Abre `http://localhost:5173` en una ventana sin sesión.
 
 No edites `11048217`, `11052690`, `11061555` ni `11070419`.
+
+**Funciones v2.0 (tandas 1 a 4):** ver la tabla «[Funciones v2.0 (entrega final): checklist de demo](#funciones-v20-entrega-final-checklist-de-demo)» más abajo.
 
 ## Recorrido
 
@@ -56,6 +59,54 @@ No edites `11048217`, `11052690`, `11061555` ni `11070419`.
 - Si el formulario de cita responde que se superó el límite (10 por hora), usa la cita precargada de **María** (por
   confirmar) en el paso 10.
 - Plan B visual: las capturas `01-asistente.png` a `13-pie-version.png` de `docs/pruebas/uso-v10/capturas/`.
+
+---
+
+# Funciones v2.0 (entrega final): checklist de demo
+
+Funciones de las tandas 1 a 4, una por fila, con la cuenta que la muestra y el paso exacto. Se hacen **después** del recorrido
+de 15 minutos de arriba (o sueltas, en cualquier orden, salvo donde se indica). Cómo levantar el sistema: sección «Entrega
+final v2.0» del [LEEME](../../LEEME.md).
+
+**Verificado el 5 de diciembre de 2026** con [recorrido-v20.mjs](../pruebas/uso-v20/recorrido-v20.mjs): **13 de 13 pasos
+correctos**, base nueva, Chrome sin ventana, 0 errores de consola, 0 respuestas 5xx o 409. La base y las capturas quedan fuera
+del repositorio (carpeta temporal). No se ensayó a mano con público.
+
+**Lo que trae la semilla para que se vea cada función** (solo datos de ejemplo, contactos `@example.com`, sin datos personales):
+
+- 15 interesados de ejemplo en las 9 etapas, a cargo de `asesor-01` y `gestor-01`, con notas, y 4 citas en los próximos días.
+- **Una llamada para hoy** (Pedro, por la tarde, a cargo de `asesor-01`): la alerta del día aparece al entrar. Se mueve al día
+  de arranque, como las demás citas.
+- **Posiciones de EJEMPLO** en 8 lotes de **Altos de Ventisca** (proyecto ficticio): esquina A-1, A-6, A-12 y D-1; parque A-1,
+  B-2 y B-3; avenida A-12, C-4 y C-5. **No son la posición real de ningún lote de LedCons.**
+- Altos de Ventisca trae lotes separados y vendidos (14 y 8 de 56) para el estado notorio en el plano.
+- El respaldo legal de **Sol de Carhuaz – IV etapa** (partida, zona registral, habilitación urbana, uso, áreas, 148 manzanas,
+  «Habilitación urbana aprobada»), sin documentos PDF.
+
+| # | Función | Cuenta | Paso exacto (clic a clic) | Debe verse |
+|---|---|---|---|---|
+| 1 | Login por rol | cada cuenta | **Ingresar** → código (`asesor-01`, `gestor-01`, `comprador-01`, `revisor-01`, `especialista-01`, `propietario-01`) y la clave de `APP_SEED_PASSWORD` → **Ingresar**. | La insignia del rol junto a la cuenta (arriba a la derecha) y el menú de ese rol. |
+| 2 | Filtro por posición (RF49) | visitante (sin sesión) | **Inmuebles** → en los filtros, **Posición del lote: Esquina** (o *Frente al parque*, *Frente a avenida*). | Solo lotes de Altos de Ventisca (4 esquinas, 3 frente al parque, 3 frente a avenida) y el aviso «Los lotes sin dato de posición no aparecen con este filtro.». Decir: «son posiciones de ejemplo; la real la registra la inmobiliaria». |
+| 3 | Estado notorio y plano interactivo (RF40, RF43) | visitante | Abre `#/proyectos/altos-de-ventisca` → baja a **Plano de lotes** → elige un lote (por ejemplo **Mz. A Lote 5**). | Leyenda «Disponible (34) · Separado (14) · Vendido (8)»; los lotes separados y vendidos con su sello en texto (SEPARADO, VENDIDO), no solo color; la ficha rápida del lote con su estado. |
+| 4 | Alerta del día (RF37) | `asesor-01` | Ingresa. | Aviso grande arriba: «Hoy tienes 1 llamada y mañana 1 cita.», **Hoy**: «Llamada · tarde · Pedro»; **Mañana**: «Visita al lote · mañana · Ana»; seguimientos pendientes. La ✕ lo oculta por hoy. |
+| 5 | Panel del asesor (RF33) | `asesor-01` | **Interesados** → **Mi panel y reportes** (o `#/panel`) → pestaña **Tablero**. | Interesados por cada una de las 9 etapas, citas y resultados; filtro «Todos los asesores» (asesor-01 coordina). |
+| 6 | Agendar cita (RF35) | `asesor-01` | **Interesados** → **Jorge** → en «Agendar cita»: **Tipo: Llamada**, **Fecha principal: mañana**, franja → **Agendar cita**. | La cita en «Citas» de Jorge; al volver a entrar, la alerta suma «mañana · Jorge». |
+| 7 | Mover etapa y separar el lote (RF36, RF41) | `asesor-01` | Cierra la ficha → **Ana** → **Etapa: Visita realizada** → **Etapa: Separación** (si aparece, **Marcar el lote separado**). | «Etapa cambiada a …», el historial de etapas con la cuenta y la fecha y el recuadro «Mz. A Lote 2 … está separado para este interesado». En `#/proyectos/altos-de-ventisca` el A-2 sale **Separado** para todos. |
+| 8 | Liberar el lote (RF42) | `asesor-01` | En la ficha de Ana, **Motivo de la liberación** (por ejemplo «El cliente desistió») → etapa (por omisión Descartado) → **Liberar la separación**. | El lote vuelve a **Disponible** en el plano; el motivo queda en el historial. |
+| 9 | Reporte por asesor y export (RF34) | `asesor-01` | **Mi panel** → pestaña **Reporte** → **Desde**: hace 30 días, **Hasta**: hoy (los atajos «Hoy / Esta semana / Este mes» muestran solo lo de ese periodo) → **Exportar a Excel**. | Unos 10 interesados atendidos por asesor; el archivo `reporte-asesor-todos-<desde>_<hasta>.csv` abre en Excel, **sin nombres, DNI, teléfonos ni correos** (cada interesado con su código). |
+| 10 | Respaldo legal del proyecto (RF48), público | visitante | *Requiere los 214 lotes de Sol de Carhuaz (paso 5 del recorrido de 15 minutos): sin lotes el proyecto no tiene página pública.* Abre `#/proyectos/sol-de-carhuaz-iv-etapa` → baja a **Respaldo legal del proyecto**. | Estado «Habilitación urbana aprobada», partida **oculta** sin sesión, zona registral, habilitación (Res. N.° 012-2025-SGOPC-GDUAT-MPI), uso, áreas y 148 manzanas, y el aviso de que es información referencial. |
+| 11 | Respaldo legal: el documento (RF48) | `gestor-01`, luego `comprador-01` | `gestor-01`: **Proyectos** → **Respaldo legal** de Sol de Carhuaz → tipo de documento, nombre, **Archivo PDF** → **Subir documento**. Luego `comprador-01` abre `#/proyectos/sol-de-carhuaz-iv-etapa` → **Ver documento (PDF)**. | El documento listado en el bloque; con sesión se abre el PDF; sin sesión dice «Inicia sesión para ver el documento». **Subir solo un PDF que LedCons haya entregado** (por ejemplo, la copia literal o la resolución de habilitación). Si no lo hay, mostrar el bloque con los datos y declarar que el documento se carga cuando LedCons lo entregue: **no subir un PDF inventado como si fuera de LedCons**. |
+
+## Límites declarados (no son errores)
+
+- **Vista aérea georreferenciada:** no está. El plano es esquemático (por manzanas) o la imagen del plano de lotización con la
+  ubicación **referencial** de cada lote; no hay mapa satelital ni coordenadas reales de los lotes.
+- **Posición real de los lotes (esquina, parque, avenida):** LedCons todavía no la entregó. Las de la demo son **de ejemplo**,
+  en un proyecto ficticio (Altos de Ventisca). El equipo la carga con la columna `posicion` del CSV o al editar el lote.
+- **Simulación de casa sobre el lote:** no está implementada; queda para cuando haya insumos (modelos o planos de vivienda).
+- **Documentos del respaldo legal:** el sistema no genera ni emite documentos de SUNARP ni de la municipalidad; solo guarda y
+  muestra los PDF que la inmobiliaria sube. La semilla no trae ninguno.
+- **Export «a Excel»:** es un CSV (punto y coma, UTF-8 con BOM) que Excel abre directamente; no es un `.xlsx`.
 
 ---
 
