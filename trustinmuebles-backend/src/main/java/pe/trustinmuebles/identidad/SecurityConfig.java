@@ -115,6 +115,14 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/proyectos/*/lotes/plantilla.csv",
                                 "/api/v1/proyectos/*/lotes/exportar.csv")
                         .hasAnyRole("GESTOR", "ASESOR")
+                        // v2.0 (tanda 4, RF48): el PDF de respaldo legal se abre con cualquier sesión (el comprador,
+                        // solo de un proyecto visible; lo decide el servicio). Sin sesión, 401: puede traer datos de
+                        // los titulares. Crear, editar, subir o eliminar: gestor o asesor aquí, y el servicio solo deja
+                        // a la coordinación (rol GESTOR o app.asesores.coordinadores); el resto, 403.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/proyectos/*/respaldo-legal/documentos/*").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/proyectos/*/respaldo-legal").hasAnyRole("GESTOR", "ASESOR")
+                        .requestMatchers("/api/v1/proyectos/*/respaldo-legal/documentos", "/api/v1/proyectos/*/respaldo-legal/documentos/*")
+                        .hasAnyRole("GESTOR", "ASESOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/proyectos", "/api/v1/proyectos/**")
                         .hasAnyRole("REVISOR", "GESTOR", "ASESOR")
                         .requestMatchers("/api/v1/proyectos", "/api/v1/proyectos/**").hasAnyRole("GESTOR", "ASESOR")

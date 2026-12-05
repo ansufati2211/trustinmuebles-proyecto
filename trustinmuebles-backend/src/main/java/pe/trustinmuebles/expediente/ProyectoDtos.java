@@ -59,15 +59,42 @@ final class ProyectoDtos {
 
     record ConteoEstados(int disponibles, int separados, int vendidos) {}
 
-    /** Página pública del proyecto: plano, recorrido, hitos y documentos. */
+    /** Página pública del proyecto: plano, recorrido, hitos y documentos. Tanda 4: y su respaldo legal (RF48). */
     record ProyectoPublico(String codigo, String nombre, String distrito, String descripcion, String recorridoUrl,
             List<HitoDto> hitos, List<LoteDto> lotes, ConteoEstados conteo, IndicadorADto indicadorA,
             List<DocumentoProyectoDto> documentos, int inmueblesPublicados, String direccion, String mapaUrl,
-            String condicionesPago) {}
+            String condicionesPago, RespaldoLegalDto respaldoLegal) {}
 
-    /** Ficha pública de un lote de proyecto sin caso propio. */
+    /** Ficha pública de un lote de proyecto sin caso propio. Tanda 4: con el respaldo legal de su proyecto (RF48). */
     record LotePublico(String codigo, String denominacion, String proyectoCodigo, String proyectoNombre,
-            LoteDto lote, PredioDto predio, IndicadorADto indicadorA, String proyectoDireccion, String proyectoMapaUrl) {}
+            LoteDto lote, PredioDto predio, IndicadorADto indicadorA, String proyectoDireccion, String proyectoMapaUrl,
+            RespaldoLegalDto respaldoLegal) {}
+
+    // ------------------------------------------------------------------ v2.0 (tanda 4, RF48): respaldo legal
+
+    /** Un documento de respaldo que subió el gestor. El sistema no lo genera: es el PDF tal como se subió. */
+    record DocumentoRespaldoDto(Long id, TipoDocumentoRespaldo tipo, String tipoEtiqueta, String nombre,
+            java.time.Instant cargadoEn) {}
+
+    /**
+     * Respaldo registral y legal del proyecto: solo metadatos no personales. {@code disponible} es false si no hay ningún
+     * dato ni documento cargado (el portal muestra «Información registral no disponible»). Sin sesión, la partida viene
+     * parcialmente oculta ({@code partidaOculta}) y los documentos se listan pero se abren con sesión
+     * ({@code documentosRequierenSesion}). {@code puedeEditar} solo es true para una cuenta de coordinación del equipo.
+     */
+    record RespaldoLegalDto(boolean disponible, String partidaRegistral, boolean partidaOculta, String zonaRegistral,
+            String habilitacionDenominacion, String habilitacionEntidad, String habilitacionResolucion,
+            LocalDate habilitacionFecha, String usoAprobado, BigDecimal areaTotalHa, BigDecimal areaTotalM2,
+            Integer numeroManzanas, EstadoLegal estadoLegal, String estadoLegalEtiqueta,
+            List<DocumentoRespaldoDto> documentos, boolean documentosRequierenSesion, boolean puedeEditar) {}
+
+    /**
+     * Lo que edita el gestor. Un campo vacío o ausente borra el dato. {@code partidaRegistral}: 8 dígitos. Áreas positivas
+     * y, si vienen las dos, coherentes (1 Ha = 10 000 m²).
+     */
+    record RespaldoLegalRequest(String partidaRegistral, String zonaRegistral, String habilitacionDenominacion,
+            String habilitacionEntidad, String habilitacionResolucion, LocalDate habilitacionFecha, String usoAprobado,
+            BigDecimal areaTotalHa, BigDecimal areaTotalM2, Integer numeroManzanas, EstadoLegal estadoLegal) {}
 
     /** Resumen interno de un proyecto para el equipo. */
     record ResumenProyecto(String codigo, String nombre, String distrito, String casoMatrizCodigo,

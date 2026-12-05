@@ -30,14 +30,16 @@ class ProyectoService {
     private final ExpedienteRepository expedientes;
     private final CasoLoteRepository casos;
     private final ExpedienteService expediente;
+    private final RespaldoLegalService respaldo;
 
     ProyectoService(ProyectoRepository proyectos, LoteProyectoRepository lotes, ExpedienteRepository expedientes,
-            CasoLoteRepository casos, ExpedienteService expediente) {
+            CasoLoteRepository casos, ExpedienteService expediente, RespaldoLegalService respaldo) {
         this.proyectos = proyectos;
         this.lotes = lotes;
         this.expedientes = expedientes;
         this.casos = casos;
         this.expediente = expediente;
+        this.respaldo = respaldo;
     }
 
     // ------------------------------------------------------------------ portal público
@@ -58,7 +60,7 @@ class ProyectoService {
                         .map(ProyectoService::documento).toList();
         return new ProyectoPublico(p.getCodigo(), p.getNombre(), p.getDistrito(), p.getDescripcion(),
                 p.getRecorridoUrl(), hitos, v.lotes(), conteo(v.lotes()), indicador(v), documentos,
-                v.casosPublicados(), p.getDireccion(), p.getMapaUrl(), p.getCondicionesPago());
+                v.casosPublicados(), p.getDireccion(), p.getMapaUrl(), p.getCondicionesPago(), respaldo.publico(p));
     }
 
     /** Ficha pública de un lote: 404 si el lote no se ofrece. Si tiene caso propio, su ficha es la del caso. */
@@ -71,7 +73,20 @@ class ProyectoService {
         LoteProyecto l = buscarLote(codigo, clave);
         return new LotePublico(dto.codigo(), ExpedienteService.denominacionDe(l), v.proyecto().getCodigo(),
                 v.proyecto().getNombre(), dto, ExpedienteService.predioDeLote(l, dto.estadoComercial()), indicador(v),
-                v.proyecto().getDireccion(), v.proyecto().getMapaUrl());
+                v.proyecto().getDireccion(), v.proyecto().getMapaUrl(), respaldo.publico(v.proyecto()));
+    }
+
+    /**
+     * v2.0 (tanda 4, RF48): PDF de un documento de respaldo legal. Exige sesión (SecurityConfig): el equipo lo abre en
+     * cualquier proyecto; cualquier otra cuenta (el comprador), solo si el proyecto se ve en el portal.
+     */
+    @Transactional(readOnly = true)
+    ExpedienteService.DocumentoPlano documentoRespaldo(String codigo, Long id) {
+        pe.trustinmuebles.identidad.UsuarioActual u = pe.trustinmuebles.identidad.UsuarioActual.actual();
+        if (!RespaldoLegalService.esEquipo(u) && !vista(codigo).visible()) {
+            throw new NoEncontradoException("Proyecto", codigo);
+        }
+        return respaldo.contenido(codigo, id);
     }
 
     /** PDF de un documento del proyecto (los de su partida matriz), si el proyecto se ve sin sesión. */

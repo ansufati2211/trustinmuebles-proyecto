@@ -24,10 +24,12 @@ import pe.trustinmuebles.expediente.ProyectoDtos.ResumenProyecto;
 class ProyectoController {
     private final ProyectoService servicio;
     private final CargaLotesService carga;
+    private final RespaldoLegalService respaldo;
 
-    ProyectoController(ProyectoService servicio, CargaLotesService carga) {
+    ProyectoController(ProyectoService servicio, CargaLotesService carga, RespaldoLegalService respaldo) {
         this.servicio = servicio;
         this.carga = carga;
+        this.respaldo = respaldo;
     }
 
     @GetMapping
@@ -78,6 +80,50 @@ class ProyectoController {
     @PutMapping("/{codigo}/datos")
     ResumenProyecto datos(@PathVariable String codigo, @RequestBody DatosProyectoRequest req) {
         return servicio.actualizarDatos(codigo, req);
+    }
+
+    // ------------------------------------------------------------------ respaldo legal (v2.0, tanda 4, RF48)
+
+    /** Datos registrales y documentos de respaldo, con la partida completa. Revisor, gestor y asesor (solo lectura). */
+    @GetMapping("/{codigo}/respaldo-legal")
+    ProyectoDtos.RespaldoLegalDto respaldoLegal(@PathVariable String codigo) {
+        return respaldo.delEquipo(codigo);
+    }
+
+    /** Guarda los datos registrales (solo metadatos no personales). Solo gestor o coordinación; el resto, 403. */
+    @PutMapping("/{codigo}/respaldo-legal")
+    ProyectoDtos.RespaldoLegalDto guardarRespaldoLegal(@PathVariable String codigo,
+            @RequestBody ProyectoDtos.RespaldoLegalRequest req) {
+        return respaldo.actualizar(codigo, req);
+    }
+
+    /** Sube un PDF de respaldo (certificado literal, resolución de habilitación u otro). Solo gestor o coordinación. */
+    @PostMapping(value = "/{codigo}/respaldo-legal/documentos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ProyectoDtos.RespaldoLegalDto subirRespaldo(@PathVariable String codigo, @RequestParam("tipo") TipoDocumentoRespaldo tipo,
+            @RequestParam(value = "nombre", required = false) String nombre,
+            @RequestParam("archivo") MultipartFile archivo) {
+        return respaldo.subir(codigo, tipo, nombre, archivo);
+    }
+
+    /** Elimina un documento de respaldo y su archivo. Solo gestor o coordinación. */
+    @DeleteMapping("/{codigo}/respaldo-legal/documentos/{id}")
+    ProyectoDtos.RespaldoLegalDto eliminarRespaldo(@PathVariable String codigo, @PathVariable Long id) {
+        return respaldo.eliminar(codigo, id);
+    }
+
+    /**
+     * El PDF de respaldo tal como se subió. Cualquier cuenta con sesión (SecurityConfig); el comprador, solo de un
+     * proyecto que se ve en el portal. Sin sesión, 401: el documento puede traer datos de los titulares.
+     */
+    @GetMapping("/{codigo}/respaldo-legal/documentos/{id}")
+    ResponseEntity<byte[]> documentoRespaldo(@PathVariable String codigo, @PathVariable Long id) {
+        ExpedienteService.DocumentoPlano d = servicio.documentoRespaldo(codigo, id);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .header("X-Robots-Tag", "noindex")
+                .header("Content-Disposition", "inline; filename=\"" + d.nombre() + "\"")
+                .cacheControl(CacheControl.noStore()).body(d.datos());
     }
 
     /** Revisa el archivo sin guardar nada: qué se crearía o cambiaría y los errores de cada fila. */

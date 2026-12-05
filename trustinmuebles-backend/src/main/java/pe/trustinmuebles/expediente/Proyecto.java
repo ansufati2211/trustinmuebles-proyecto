@@ -53,6 +53,47 @@ class Proyecto {
     @Column(name = "condiciones_pago", length = 500)
     private String condicionesPago;
 
+    // ------------------------------------------------ v2.0 (tanda 4, RF48): respaldo registral y legal (V28)
+    // Solo metadatos no personales: nunca nombres, DNI ni teléfonos de titulares o representantes.
+
+    /** Partida registral de la habilitación: 8 dígitos. */
+    @Column(name = "partida_registral", length = 8)
+    private String partidaRegistral;
+
+    /** Zona u oficina registral («XI – Ica»). */
+    @Column(name = "zona_registral", length = 80)
+    private String zonaRegistral;
+
+    @Column(name = "habilitacion_denominacion", length = 150)
+    private String habilitacionDenominacion;
+
+    /** Entidad que aprobó la habilitación urbana («Municipalidad Provincial de Ica»). */
+    @Column(name = "habilitacion_entidad", length = 150)
+    private String habilitacionEntidad;
+
+    /** Número de la resolución de habilitación urbana. */
+    @Column(name = "habilitacion_resolucion", length = 120)
+    private String habilitacionResolucion;
+
+    @Column(name = "habilitacion_fecha")
+    private java.time.LocalDate habilitacionFecha;
+
+    @Column(name = "uso_aprobado", length = 120)
+    private String usoAprobado;
+
+    @Column(name = "area_total_ha", precision = 12, scale = 4)
+    private java.math.BigDecimal areaTotalHa;
+
+    @Column(name = "area_total_m2", precision = 14, scale = 2)
+    private java.math.BigDecimal areaTotalM2;
+
+    @Column(name = "numero_manzanas")
+    private Integer numeroManzanas;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_legal", length = 30)
+    private EstadoLegal estadoLegal;
+
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
 

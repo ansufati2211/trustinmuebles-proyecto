@@ -47,6 +47,8 @@ class ProyectosSeeder implements ApplicationRunner {
     static final String AJUSTE_PRECIOS = "v1.0-etapa-8-precios";
     /** v1.0 (etapa 9): marca de las direcciones referenciales de los proyectos precargados. */
     static final String AJUSTE_DIRECCIONES = "v1.0-etapa-9-direcciones";
+    /** v2.0 (tanda 4, RF48): marca de los datos registrales (no personales) de los proyectos precargados. */
+    static final String AJUSTE_RESPALDO = "v2.0-tanda-4-respaldo-legal";
     /** Precio por m² con el que se generaron los lotes hasta la etapa 7 (para reconocer los que nadie editó). */
     static final Map<String, BigDecimal> PRECIO_M2_ANTERIOR = Map.of("Ica", new BigDecimal("450"),
             "Subtanjalla", new BigDecimal("250"), "La Tinguiña", new BigDecimal("300"),
@@ -77,9 +79,17 @@ class ProyectosSeeder implements ApplicationRunner {
 
     record HitoJson(String nombre, EstadoHito estado, LocalDate fecha) {}
 
+    /**
+     * v2.0 (tanda 4, RF48): metadatos registrales NO personales del proyecto (nada de nombres, DNI ni teléfonos de
+     * titulares o representantes). El contenido no trae documentos: los PDF los sube el gestor.
+     */
+    record RespaldoJson(String partidaRegistral, String zonaRegistral, String habilitacionDenominacion,
+            String habilitacionEntidad, String habilitacionResolucion, LocalDate habilitacionFecha, String usoAprobado,
+            BigDecimal areaTotalHa, BigDecimal areaTotalM2, Integer numeroManzanas, EstadoLegal estadoLegal) {}
+
     record ProyectoJson(String codigo, String nombre, String distrito, String descripcion, String direccion,
             String recorridoUrl, String condicionesPago,
-            String casoMatriz, long semilla, Independizacion independizacion, List<ManzanaJson> manzanas,
+            String casoMatriz, RespaldoJson respaldoLegal, long semilla, Independizacion independizacion, List<ManzanaJson> manzanas,
             List<HitoJson> hitos) {}
 
     record ProyectosJson(List<ProyectoJson> proyectos) {}
@@ -99,6 +109,7 @@ class ProyectosSeeder implements ApplicationRunner {
             for (ProyectoJson p : lista) cargar(p, precios);
             ajustarPrecios(lista, precios);
             completarDirecciones(lista);
+            completarRespaldoLegal(lista);
         }
         // Siempre: un caso con texto de proyecto y sin referencia (una base anterior o una carga nueva) se vincula.
         for (CasoLote c : casos.findAll()) {
@@ -249,6 +260,36 @@ class ProyectosSeeder implements ApplicationRunner {
             });
         }
         jdbc.update("insert into ajuste_contenido (clave, aplicado_en) values (?, ?)", AJUSTE_DIRECCIONES,
+                java.sql.Timestamp.from(java.time.Instant.now()));
+    }
+
+    /**
+     * v2.0 (tanda 4): una sola vez por base, los datos registrales del contenido en los proyectos que no tienen ninguno
+     * (no pisa lo que el gestor cargó, ni vuelve a llenar lo que borró después).
+     */
+    private void completarRespaldoLegal(List<ProyectoJson> lista) {
+        Integer hecho = jdbc.queryForObject("select count(*) from ajuste_contenido where clave = ?", Integer.class,
+                AJUSTE_RESPALDO);
+        if (hecho != null && hecho > 0) return;
+        for (ProyectoJson j : lista) {
+            RespaldoJson r = j.respaldoLegal();
+            if (r == null) continue;
+            proyectos.findByCodigo(j.codigo()).filter(p -> !RespaldoLegalService.tieneDatos(p)).ifPresent(p -> {
+                p.setPartidaRegistral(r.partidaRegistral());
+                p.setZonaRegistral(r.zonaRegistral());
+                p.setHabilitacionDenominacion(r.habilitacionDenominacion());
+                p.setHabilitacionEntidad(r.habilitacionEntidad());
+                p.setHabilitacionResolucion(r.habilitacionResolucion());
+                p.setHabilitacionFecha(r.habilitacionFecha());
+                p.setUsoAprobado(r.usoAprobado());
+                p.setAreaTotalHa(r.areaTotalHa());
+                p.setAreaTotalM2(r.areaTotalM2());
+                p.setNumeroManzanas(r.numeroManzanas());
+                p.setEstadoLegal(r.estadoLegal());
+                proyectos.save(p);
+            });
+        }
+        jdbc.update("insert into ajuste_contenido (clave, aplicado_en) values (?, ?)", AJUSTE_RESPALDO,
                 java.sql.Timestamp.from(java.time.Instant.now()));
     }
 

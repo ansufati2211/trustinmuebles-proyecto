@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Download, ExternalLink, FileUp, FolderKanban, MapPin, Pencil } from "lucide-react";
+import { Download, ExternalLink, FileUp, FolderKanban, MapPin, Pencil, Scale } from "lucide-react";
 import { Cargando, ErrorCarga, Vacio } from "@/components/base/Estados";
 import { Badge } from "@/components/base/Badge";
 import { Campo, claseAreaTexto, claseCampo } from "@/components/base/Campo";
 import { Mensaje } from "@/components/base/Mensaje";
 import { Modal } from "@/components/base/Modal";
 import { Button } from "@/components/ui/button";
+import { EditorRespaldoLegal } from "@/components/EditorRespaldoLegal";
 import { descargarArchivo, put } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { rutaCarga } from "@/lib/cargaLotes";
@@ -24,6 +25,7 @@ import type { ResumenProyecto } from "@/lib/types";
 export default function ProyectosEquipo() {
   const { data, loading, error, reload } = useApi<ResumenProyecto[]>("/proyectos");
   const [editando, setEditando] = useState<ResumenProyecto | null>(null);
+  const [respaldo, setRespaldo] = useState<ResumenProyecto | null>(null);
   const [aviso, setAviso] = useState<{ tono: "ok" | "error"; texto: string } | null>(null);
 
   const exportar = (p: ResumenProyecto) => {
@@ -82,6 +84,11 @@ export default function ProyectosEquipo() {
                         className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold text-foreground hover:border-primary/40">
                         <Pencil className="size-4" aria-hidden="true" /> Ubicación y pago
                       </button>
+                      {/* v2.0 (tanda 4, RF48): respaldo legal; lo edita el gestor o la coordinación, el resto lo lee. */}
+                      <button type="button" onClick={() => { setAviso(null); setRespaldo(p); }} data-respaldo-legal-proyecto={p.codigo}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold text-foreground hover:border-primary/40">
+                        <Scale className="size-4 text-marca-dorado" aria-hidden="true" /> Respaldo legal
+                      </button>
                       <Link to={enlaceProyecto(p.codigo)} className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold text-foreground hover:border-primary/40">
                         Ver página pública <ExternalLink className="size-4" aria-hidden="true" />
                       </Link>
@@ -95,6 +102,12 @@ export default function ProyectosEquipo() {
           <Link to="/casos" className="font-bold text-primary hover:underline">Ver los expedientes de la cartera</Link>
         </p>
       </div>
+      {respaldo && (
+        <Modal abierto ancho="lg" alCerrar={() => setRespaldo(null)} titulo={`Respaldo legal · ${respaldo.nombre}`}
+          descripcion="Partida registral, habilitación urbana y documentos que la respaldan. Se muestran en la página pública del proyecto y en la ficha de sus lotes.">
+          <EditorRespaldoLegal proyectoCodigo={respaldo.codigo} alGuardar={(texto) => setAviso({ tono: "ok", texto })} />
+        </Modal>
+      )}
       {editando && (
         <Modal abierto ancho="lg" alCerrar={() => setEditando(null)} titulo={`Ubicación y pago · ${editando.nombre}`}
           descripcion="Se muestran en la página pública del proyecto y en la ficha de sus lotes. Un campo vacío no se muestra.">

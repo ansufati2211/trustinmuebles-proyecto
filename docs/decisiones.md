@@ -1168,3 +1168,25 @@ Sol de Carhuaz – IV etapa, Vista Alegre y un solo proyecto de demostración. *
 4. **El selector «Proyecto» solo lista proyectos de lotes en línea.** Las casas no se tocan: C1–C4 son los casos del estudio.
 5. **Pruebas:** las existentes siguen probando las funciones con los proyectos de demostración en línea (configuración de
    prueba con la lista vacía); una clase aparte prueba el retiro.
+
+## D86. v2.0 (tanda 4, RF48): respaldo registral y legal del proyecto (V28)
+
+**Contexto.** El comprador necesita ver que la lotización está habilitada e inscrita, con su partida y su resolución
+municipal, y el gestor necesita adjuntar los documentos reales que lo prueban. Los documentos reales (certificado literal,
+resolución de habilitación urbana) suelen traer nombres y DNI de titulares y representantes. **Decisión.**
+
+1. **Solo metadatos no personales en la base:** partida, zona registral, denominación, entidad, número y fecha de la
+   resolución, uso aprobado, área (Has y m²), manzanas y estado legal (`RUSTICO`, `HABILITACION_APROBADA`, `INSCRITO`).
+   Columnas opcionales en `proyecto` (V28, aditiva); sin datos, el portal muestra «Información registral no disponible».
+2. **Los PDF los sube el gestor; el sistema no los genera.** Tabla `documento_respaldo_proyecto` con el archivo en el módulo
+   `almacenamiento` (cifrado, misma validación de PDF que los demás documentos). Solo PDF.
+3. **Quién escribe:** el rol GESTOR y las cuentas de coordinación (`app.asesores.coordinadores`), igual que RN28; no hay un
+   rol COORDINADOR. SecurityConfig deja pasar a GESTOR y ASESOR y el servicio rechaza con 403 al asesor que no coordina. El
+   revisor y el asesor común leen; el comprador ve el bloque del portal.
+4. **Privacidad en el portal:** sin sesión, la partida sale parcialmente oculta, como en el resto del portal (etapa
+   7), y los documentos se listan pero se abren solo con sesión (401 sin ella), porque pueden traer datos de los titulares.
+   El formulario pide al gestor tapar esos datos antes de subir.
+5. **Semilla:** los metadatos no personales de Sol de Carhuaz – IV etapa (P.E. 11108196, Zona XI – Ica, «Sol de Carhuaz III
+   y IV», Res. N° 012-2025-SGOPC-GDUAT-MPI de junio 2025, RDM, 64.4918 Has / 644,917.55 m², 148 manzanas, habilitación
+   aprobada). La fecha exacta de la resolución no se inventa: queda vacía y el mes va en el texto. No se siembra ningún
+   documento ni se commitea el PDF real; las pruebas usan un PDF ficticio generado en la prueba.
